@@ -1,0 +1,40 @@
+/* ==========================================================================
+   PENNYWISE — Green Dark Mode Design System
+   Preserves emerald/forest-dark palette, circle-icon navigation,
+   smooth progress indicators, view animations, and expandable "P" -> "Pennywise".
+   ========================================================================== */
+
+:root {
+    --bg-canvas: #0B1310;
+    --bg-rail: #0E1915;
+    --bg-card: #121E19;
+    --bg-input: #0D1713;
+    --border-subtle: #1E332A;
+    --border-emerald: #065F46;
+    --emerald-main: #10B981;
+    --emerald-bright: #34D399;
+    --emerald-dim: #064E3B;
+    --text-main: #ECFDF5;
+    --text-muted: #86A898;
+    --amber-warn: #F59E0B;
+    --red-danger: #EF4444;
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg-canvas);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.hidden {
+    display: none !important;
+}

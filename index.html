@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pennywise v3.2 — Intelligent Personal Finance (PHP)</title>
+    <!-- Modular Green Dark-Mode Stylesheets (Parallel <link> loading) -->
+    <link rel="stylesheet" href="./css/variables.css" />
+    <link rel="stylesheet" href="./css/auth.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- ========================== AUTHENTICATION SCREEN ========================== -->
+<section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <div class="auth-logo-circle">P</div>
+            <span>Pennywise</span>
+        </div>
+        <p class="auth-subtitle">
+            ML-Driven Transaction Tagging &amp; Dynamic PHP Budget Allocation
+        </p>
+
+        <div id="auth-connection-status" class="conn-pill">Checking Supabase config...</div>
+
+        <!-- Primary Sign In / Sign Up Panel -->
+        <div id="auth-main-panel">
+            <div class="auth-tabs">
+                <button id="tab-login" class="auth-tab active" type="button">Sign In</button>
+                <button id="tab-signup" class="auth-tab" type="button">Create Account</button>
+            </div>
+
+            <form id="auth-form">
+                <div id="signup-extra-fields" class="hidden">
+                    <div class="form-group">
+                        <label for="auth-fullname">Full Name</label>
+                        <input id="auth-fullname" type="text" placeholder="e.g. Alvin Christian Chavez" />
+                    </div>
+                    <div class="form-group">
+                        <label for="auth-role">Account Actor Role</label>
+                        <select id="auth-role">
+                            <option value="Student">Student</option>
+                            <option value="Parent">Parent</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-email">Email Address</label>
+                    <input id="auth-email" type="email" required placeholder="you@sti-caloocan.edu.ph" />
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-password">Password</label>
+                    <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" />
+                </div>
+
+                <button id="auth-submit-btn" class="btn-primary" style="width:100%;" type="submit">
+                    Sign In with Supabase
+                </button>
+
+                <div class="auth-link-row">
+                    <button id="btn-open-forgot" class="link-btn" type="button">Forgot Password?</button>
+                </div>
+            </form>
+
+            <div class="demo-divider">— or preview immediately in Local Demo Mode —</div>
+            <div class="demo-roles-grid">
+                <button class="btn-secondary sm" type="button" data-demo-role="Student">Demo: Student</button>
+                <button class="btn-secondary sm" type="button" data-demo-role="Parent">Demo: Parent</button>
+                <button class="btn-secondary sm" type="button" data-demo-role="Admin">Demo: Admin</button>
+            </div>
+        </div>
+
+        <!-- Forgot Password Panel (NEW in v2.0) -->
+        <div id="forgot-panel" class="hidden">
+            <h3 style="margin-bottom:8px;">Reset Your Password</h3>
+            <p class="muted" style="margin-bottom:14px;">
+                Enter your registered email and Supabase Auth will send a password recovery link.
+            </p>
+            <form id="forgot-form">
+                <div class="form-group">
+                    <label for="forgot-email">Registered Email</label>
+                    <input id="forgot-email" type="email" required placeholder="you@sti-caloocan.edu.ph" />
+                </div>
+                <div class="btn-row">
+                    <button class="btn-primary" type="submit" style="flex:1;">Send Reset Link</button>
+                    <button id="btn-back-to-login" class="btn-secondary" type="button">Back</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Password Recovery Completion Panel (Shown automatically on recovery redirect) -->
+        <div id="recovery-panel" class="hidden">
+            <h3 style="margin-bottom:8px;">Set a New Password</h3>
+            <p class="muted" style="margin-bottom:14px;">
+                Choose a new password (minimum 6 characters) to complete account recovery.
+            </p>
+            <form id="recovery-form">
+                <div class="form-group">
+                    <label for="recovery-pw-new">New Password</label>
+                    <input id="recovery-pw-new" type="password" required minlength="6" placeholder="••••••••" />
+                </div>
+                <div class="form-group">
+                    <label for="recovery-pw-confirm">Confirm New Password</label>
+                    <input id="recovery-pw-confirm" type="password" required minlength="6" placeholder="••••••••" />
+                </div>
+                <button class="btn-primary" style="width:100%;" type="submit">Update Password &amp; Continue</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- =========================== MAIN APPLICATION SHELL ======================== -->
+<div id="app-shell" class="app-shell hidden">
+
+    <!-- Left Rail: Expandable "P" -> "Pennywise" Menu + Circle-Icon Navigation -->
+    <aside class="nav-rail">
+        <button id="brand-pill" class="brand-pill" type="button" title="Toggle Pennywise Menu">
+            <span class="brand-p-circle">P</span>
+            <span class="brand-full-text">Pennywise</span>
+        </button>
+
+        <nav class="nav-circles" aria-label="Primary Navigation">
+            <button class="circle-nav-btn active" data-view="dashboard" data-tooltip="Dashboard" type="button">
+                <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            </button>
+            <button class="circle-nav-btn" data-view="transactions" data-tooltip="Transactions & ML" type="button">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button class="circle-nav-btn" data-view="history" data-tooltip="Monthly History" type="button">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </button>
+            <button class="circle-nav-btn" data-view="budgets" data-tooltip="Budgets & Categories" type="button">
+                <svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+            </button>
+            <button class="circle-nav-btn" data-view="goals" data-tooltip="Savings Goals" type="button">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+            </button>
+            <button class="circle-nav-btn" data-view="recurring" data-tooltip="Recurring" type="button">
+                <svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+            <button class="circle-nav-btn" data-view="insights" data-tooltip="Insights & ML" type="button">
+                <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            </button>
+            <button id="nav-admin-btn" class="circle-nav-btn hidden" data-view="admin" data-tooltip="Admin Audit" type="button">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </button>
+        </nav>
+
+        <div class="nav-bottom">
+            <button class="circle-nav-btn avatar-circle-btn" data-view="profile" data-tooltip="Profile Area" type="button">
+                <span id="sidebar-avatar-initials">AC</span>
+            </button>
+            <button id="btn-logout" class="circle-nav-btn" data-tooltip="Sign Out" type="button">
+                <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1 id="active-view-title">Dashboard Overview</h1>
+                <span id="header-greeting" class="muted">Welcome</span>
+            </div>
+            <div class="topbar-meta">
+                <div class="month-switcher" title="Switch Active Month (View Previous Months)">
+                    <button id="btn-month-prev" class="month-nav-btn" type="button" title="Previous Month">‹</button>
+                    <select id="global-month-select" class="month-select" aria-label="Select Month"></select>
+                    <button id="btn-month-next" class="month-nav-btn" type="button" title="Next Month">›</button>
+                </div>
+                <span id="header-role-pill" class="pill emerald">Student • PHP (₱)</span>
+                <span id="header-mode-pill" class="pill">Local Demo Mode</span>
+            </div>
+        </header>
+
+        <!-- ======================= 1. DASHBOARD VIEW ======================= -->
+        <section id="view-dashboard" class="view-panel active">
+            <div id="dashboard-alerts" class="alert-stack hidden"></div>
+
+            <div class="kpi-grid">
+                <div class="card">
+                    <div class="kpi-label">Total Net Balance</div>
+                    <div id="kpi-balance" class="kpi-value emerald">₱0.00</div>
+                </div>
+                <div class="card">
+                    <div id="kpi-inflow-label" class="kpi-label">This Month Inflows</div>
+                    <div id="kpi-inflow" class="kpi-value emerald">+₱0.00</div>
+                </div>
+                <div class="card">
+                    <div id="kpi-outflow-label" class="kpi-label">This Month Outflows</div>
+                    <div id="kpi-outflow" class="kpi-value outflow">-₱0.00</div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Monthly Savings Rate</div>
+                    <div id="kpi-savings-rate" class="kpi-value">0%</div>
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="card">
+                    <div class="toolbar-row" style="margin-bottom: 12px;">
+                        <h3 id="dash-budgets-heading" style="margin:0;">Dynamic Budgets (Current Month)</h3>
+                        <button id="btn-dash-review-suggestions" class="btn-secondary sm suggestion-trigger-btn" type="button">
+                            ✨ Review Suggestions <span id="dash-suggestions-badge" class="count-badge hidden">0</span>
+                        </button>
+                    </div>
+                    <div id="dash-budgets-list"></div>
+                </div>
+                <div class="card">
+                    <h3>7-Day Spending Activity (PHP)</h3>
+                    <div id="dash-weekly-chart" class="weekly-chart"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 id="dash-recent-heading">Recent Ledger Activity</h3>
+                <div id="dash-recent-list"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. TRANSACTIONS CRUD VIEW ================== -->
+        <section id="view-transactions" class="view-panel">
+            <div class="card" style="margin-bottom: 18px;">
+                <h3>Log PHP Transaction (Naive Bayes Auto-Tagging)</h3>
+                <form id="tx-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tx-desc">Description / Merchant</label>
+                            <input id="tx-desc" type="text" required placeholder="e.g. Jollibee C1 Lunch, Jeepney Fare, Meralco..." />
+                        </div>
+                        <div class="form-group">
+                            <label for="tx-amount">Amount (PHP ₱)</label>
+                            <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="145.00" />
+                        </div>
+                    </div>
+
+                    <div id="ml-suggestion-badge" class="ml-box">
+                        <span class="ml-dot"></span> Type a description for Naive Bayes auto-tag
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tx-type">Type</label>
+                            <select id="tx-type">
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tx-category">Category (Override to Retrain ML)</label>
+                            <select id="tx-category"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tx-date">Date</label>
+                            <input id="tx-date" type="date" required />
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button id="tx-submit-btn" class="btn-primary" type="submit">Save Transaction</button>
+                        <button id="tx-cancel-edit" class="btn-secondary hidden" type="button">Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="toolbar-row">
+                    <h3 style="margin:0;">Transaction Ledger</h3>
+                    <div class="btn-row">
+                        <input id="csv-file-input" type="file" accept=".csv" class="hidden" />
+                        <button id="btn-import-csv" class="btn-secondary sm" type="button">Import CSV</button>
+                        <button id="btn-export-csv" class="btn-secondary sm" type="button">Export CSV</button>
+                        <button id="btn-clear-tx" class="btn-danger sm" type="button">Clear All Transactions</button>
+                    </div>
+                </div>
+
+                <!-- Transaction Filter Bar (NEW in v2.0) -->
+                <div class="filter-bar">
+                    <div>
+                        <label for="tx-filter-search">Search Keyword</label>
+                        <input id="tx-filter-search" type="search" placeholder="Search merchant or note..." />
+                    </div>
+                    <div>
+                        <label for="tx-filter-month">Month</label>
+                        <select id="tx-filter-month">
+                            <option value="all">All Months (History)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tx-filter-type">Type</label>
+                        <select id="tx-filter-type">
+                            <option value="all">All Types</option>
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tx-filter-category">Category</label>
+                        <select id="tx-filter-category">
+                            <option value="all">All Categories</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tx-filter-from">From Date</label>
+                        <input id="tx-filter-from" type="date" />
+                    </div>
+                    <div>
+                        <label for="tx-filter-to">To Date</label>
+                        <input id="tx-filter-to" type="date" />
+                    </div>
+                    <div>
+                        <button id="btn-reset-filters" class="btn-secondary sm" type="button">Reset</button>
+                    </div>
+                </div>
+                <div id="tx-filter-summary" class="filter-summary">Showing 0 of 0 transactions</div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>ML Conf.</th>
+                                <th>Amount (PHP)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================ 2B. MONTHLY HISTORY & ARCHIVE VIEW ============= -->
+        <section id="view-history" class="view-panel">
+            <div class="card" style="margin-bottom: 18px;">
+                <div class="toolbar-row">
+                    <h3 style="margin:0;">6-Month Cash Flow Comparison (PHP)</h3>
+                    <div class="chart-legend" style="margin:0;">
+                        <span><span class="legend-dot in"></span>Inflows</span>
+                        <span><span class="legend-dot out"></span>Outflows</span>
+                    </div>
+                </div>
+                <div id="history-trend-chart" class="monthly-trend-chart"></div>
+            </div>
+
+            <div class="card" style="margin-bottom: 18px;">
+                <h3>Month-by-Month Archive (Click Any Month to Inspect)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Entries</th>
+                                <th>Total Inflows</th>
+                                <th>Total Outflows</th>
+                                <th>Net Savings</th>
+                                <th>Savings Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-months-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="toolbar-row">
+                    <h3 id="history-detail-heading" style="margin:0;">Month Breakdown</h3>
+                    <div class="btn-row">
+                        <button id="btn-history-open-dashboard" class="btn-secondary sm" type="button">Inspect on Dashboard</button>
+                        <button id="btn-history-export-month" class="btn-primary sm" type="button">Export Month CSV</button>
+                    </div>
+                </div>
+                <div class="two-col-grid" style="margin-bottom: 0;">
+                    <div>
+                        <h4 style="margin-bottom:10px; color:var(--text-muted); font-size:0.86rem;">EXPENSE BREAKDOWN BY CATEGORY</h4>
+                        <div id="history-detail-cats"></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-detail-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============== 3. BUDGETS & CUSTOM CATEGORIES VIEW ============== -->
+        <section id="view-budgets" class="view-panel">
+            <div class="card" style="margin-bottom: 18px;">
+                <div class="toolbar-row">
+                    <h3 id="budgets-form-heading" style="margin:0;">Set Monthly Category Budget</h3>
+                    <button id="btn-review-suggestions" class="btn-primary sm suggestion-trigger-btn" type="button">
+                        ✨ Review ML Budget Suggestions <span id="budget-suggestions-badge" class="count-badge hidden">0</span>
+                    </button>
+                </div>
+                <form id="budget-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="budget-category">Category</label>
+                            <select id="budget-category"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="budget-limit">Monthly Limit (PHP ₱)</label>
+                            <input id="budget-limit" type="number" step="0.01" min="1" required placeholder="2000.00" />
+                        </div>
+                        <div class="form-group">
+                            <label for="budget-threshold">Overspend Alert Threshold (%)</label>
+                            <input id="budget-threshold" type="number" min="10" max="100" value="80" required />
+                        </div>
+                    </div>
+                    <button class="btn-primary" type="submit">Save Monthly Budget</button>
+                </form>
+            </div>
+
+            <div id="budgets-list" class="cards-stack" style="margin-bottom: 22px;"></div>
+
+            <!-- Custom Categories CRUD Card (NEW in v2.0) -->
+            <div class="card">
+                <h3>Manage Custom Categories (Synced Across All Dropdowns)</h3>
+                <p class="muted" style="margin-bottom:14px;">
+                    Add, rename, or delete personal PHP categories stored in the PostgreSQL <code>categories</code> table.
+                </p>
+                <form id="cat-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cat-name">Category Name</label>
+                            <input id="cat-name" type="text" required placeholder="e.g. Pet Care, Gym, Printing Shop" />
+                        </div>
+                        <div class="form-group">
+                            <label for="cat-type">Type</label>
+                            <select id="cat-type">
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="cat-icon">Icon Key</label>
+                            <select id="cat-icon">
+                                <option value="tag">tag</option>
+                                <option value="paw">paw</option>
+                                <option value="printer">printer</option>
+                                <option value="book">book</option>
+                                <option value="home">home</option>
+                                <option value="heart">heart</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button id="cat-submit-btn" class="btn-primary" type="submit">Add Custom Category</button>
+                        <button id="cat-cancel-edit" class="btn-secondary hidden" type="button">Cancel Edit</button>
+                    </div>
+                </form>
+                <div id="custom-categories-list" class="cat-chip-list"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. SAVINGS GOALS VIEW ====================== -->
+        <section id="view-goals" class="view-panel">
+            <div class="card" style="margin-bottom: 18px;">
+                <h3>Create Savings Goal</h3>
+                <form id="goal-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="goal-name">Goal Name</label>
+                            <input id="goal-name" type="text" required placeholder="e.g. Emergency Reserve" />
+                        </div>
+                        <div class="form-group">
+                            <label for="goal-target">Target Amount (PHP ₱)</label>
+                            <input id="goal-target" type="number" step="0.01" min="1" required placeholder="10000" />
+                        </div>
+                        <div class="form-group">
+                            <label for="goal-current">Starting Saved (PHP ₱)</label>
+                            <input id="goal-current" type="number" step="0.01" min="0" value="0" />
+                        </div>
+                        <div class="form-group">
+                            <label for="goal-date">Target Date</label>
+                            <input id="goal-date" type="date" />
+                        </div>
+                    </div>
+                    <button class="btn-primary" type="submit">Add Savings Goal</button>
+                </form>
+            </div>
+            <div id="goals-list" class="cards-stack"></div>
+        </section>
+
+        <!-- ==================== 5. RECURRING VIEW ========================== -->
+        <section id="view-recurring" class="view-panel">
+            <div class="card" style="margin-bottom: 18px;">
+                <h3>Schedule Recurring Income or Bill</h3>
+                <form id="rec-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rec-desc">Description</label>
+                            <input id="rec-desc" type="text" required placeholder="e.g. Weekly Allowance, Internet Bill" />
+                        </div>
+                        <div class="form-group">
+                            <label for="rec-amount">Amount (PHP ₱)</label>
+                            <input id="rec-amount" type="number" step="0.01" min="1" required placeholder="500" />
+                        </div>
+                        <div class="form-group">
+                            <label for="rec-type">Type</label>
+                            <select id="rec-type">
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rec-category">Category</label>
+                            <select id="rec-category"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rec-frequency">Frequency</label>
+                            <select id="rec-frequency">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly" selected>Monthly</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rec-date">Next Run Date</label>
+                            <input id="rec-date" type="date" required />
+                        </div>
+                    </div>
+                    <button class="btn-primary" type="submit">Add Recurring Schedule</button>
+                </form>
+            </div>
+            <div id="recurring-list"></div>
+        </section>
+
+        <!-- ===================== 6. INSIGHTS & ML VIEW ===================== -->
+        <section id="view-insights" class="view-panel">
+            <div class="kpi-grid">
+                <div class="card">
+                    <div class="kpi-label">Naive Bayes Training Docs</div>
+                    <div id="ml-stat-docs" class="kpi-value emerald">0</div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Localized Vocabulary Tokens</div>
+                    <div id="ml-stat-vocab" class="kpi-value">0</div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Personal Overrides Learned</div>
+                    <div id="ml-stat-overrides" class="kpi-value emerald">0</div>
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="card">
+                    <h3 id="insights-cat-heading">Spend by Category</h3>
+                    <div id="insights-category-bars"></div>
+                </div>
+                <div class="card">
+                    <h3>6-Month Income vs. Expense Trend</h3>
+                    <div class="chart-legend">
+                        <span><span class="legend-dot in"></span>Inflows</span>
+                        <span><span class="legend-dot out"></span>Outflows</span>
+                    </div>
+                    <div id="insights-monthly-chart" class="monthly-trend-chart"></div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Last 7 Days Expense Activity</h3>
+                <div id="insights-weekly-chart" class="weekly-chart"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 7. PROFILE AREA & FEEDBACK ================= -->
+        <section id="view-profile" class="view-panel">
+            <div class="two-col-grid">
+                <div class="card">
+                    <div class="profile-hero">
+                        <div id="profile-avatar-large" class="profile-avatar-lg">AC</div>
+                        <div>
+                            <h3 style="margin-bottom:4px;">Profile Area</h3>
+                            <span class="muted">Supabase Auth • Green Dark Mode • PHP (₱)</span>
+                        </div>
+                    </div>
+                    <form id="profile-form">
+                        <div class="form-group">
+                            <label for="profile-fullname">Full Name</label>
+                            <input id="profile-fullname" type="text" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-email">Email</label>
+                            <input id="profile-email" type="email" disabled />
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-role">UML Actor Role</label>
+                            <select id="profile-role">
+                                <option value="Student">Student</option>
+                                <option value="Parent">Parent</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn-primary" type="submit">Update Profile</button>
+                            <button id="btn-reset-demo" class="btn-secondary" type="button">Restore Demo Data</button>
+                        </div>
+                    </form>
+
+                    <hr style="border:none; border-top:1px solid var(--border-subtle); margin:18px 0;" />
+
+                    <h3 style="margin-bottom:10px;">Change Account Password</h3>
+                    <form id="profile-password-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profile-pw-new">New Password</label>
+                                <input id="profile-pw-new" type="password" required minlength="6" placeholder="••••••••" />
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-pw-confirm">Confirm Password</label>
+                                <input id="profile-pw-confirm" type="password" required minlength="6" placeholder="••••••••" />
+                            </div>
+                        </div>
+                        <button class="btn-secondary" type="submit">Update Password</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>User Feedback &amp; Evaluation Module</h3>
+                    <p class="muted" style="margin-bottom:14px;">
+                        Rate Pennywise usability and Naive Bayes auto-tagging accuracy to help Group 2 improve the system.
+                    </p>
+                    <form id="feedback-form">
+                        <div class="form-group">
+                            <label for="fb-rating">Overall Rating (1–5)</label>
+                            <select id="fb-rating">
+                                <option value="5">5 — Excellent</option>
+                                <option value="4">4 — Good</option>
+                                <option value="3">3 — Satisfactory</option>
+                                <option value="2">2 — Needs Improvement</option>
+                                <option value="1">1 — Poor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fb-comments">Feedback / Suggestions</label>
+                            <textarea id="fb-comments" rows="5" required placeholder="Share your thoughts on categorization accuracy, animations, or budget alerts..."></textarea>
+                        </div>
+                        <button class="btn-primary" type="submit">Submit Feedback</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 8. ADMIN AUDIT VIEW ======================== -->
+        <section id="view-admin" class="view-panel">
+            <div class="kpi-grid">
+                <div class="card">
+                    <div class="kpi-label">Total Pilot Feedback</div>
+                    <div id="admin-kpi-feedback" class="kpi-value emerald">0</div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Average Usability Rating</div>
+                    <div id="admin-kpi-rating" class="kpi-value emerald">0.0 / 5.0</div>
+                </div>
+                <div class="card">
+                    <div class="kpi-label">Registered Profiles Visible</div>
+                    <div id="admin-kpi-users" class="kpi-value">0</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 18px;">
+                <h3>Admin RLS &amp; Security Policy Verification</h3>
+                <p class="muted" style="margin-bottom:10px;">
+                    Visible exclusively to the <b>Admin</b> UML actor. Backed by PostgreSQL <code>public.is_admin()</code> cross-user SELECT policies.
+                </p>
+                <div class="btn-row">
+                    <span class="pill emerald">RLS: auth.uid() = user_id</span>
+                    <span class="pill emerald">Per-User SQL DELETE Policy Active</span>
+                    <span class="pill emerald">Admin Cross-User Feedback SELECT Policy</span>
+                    <span class="pill">Currency: PHP NUMERIC(12,2)</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>All Submitted Pilot Evaluation Feedback</h3>
+                <div id="admin-feedback-list"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- ================== ML BUDGET SUGGESTIONS REVIEW MODAL (v3.2) ================== -->
+<div id="budget-suggestions-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="suggestions-modal-title">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h3 id="suggestions-modal-title" style="margin-bottom:4px;">✨ ML Budget Recommendations</h3>
+                <p id="suggestions-modal-subtitle" class="muted">Analyzing your spending history...</p>
+            </div>
+            <button id="btn-close-suggestions" class="icon-mini" type="button" title="Close">✕</button>
+        </div>
+
+        <div id="suggestions-realloc-banner" class="realloc-banner hidden"></div>
+
+        <div id="suggestions-list" class="suggestions-stack"></div>
+
+        <div class="modal-footer">
+            <button id="btn-recheck-suggestions" class="btn-secondary sm" type="button">Re-Analyze All</button>
+            <div class="btn-row">
+                <button id="btn-apply-all-suggestions" class="btn-primary sm" type="button">Apply All Suggestions</button>
+                <button id="btn-done-suggestions" class="btn-secondary sm" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
